@@ -1,0 +1,49 @@
+# ==============================================================================
+# FORECAST TOOLKIT - CONFIGURATIE
+# ==============================================================================
+# Kopieer dit bestand als config.yaml en pas aan per klant/project.
+# Alle paden, targets en correcties zijn hier instelbaar.
+
+project:
+  name: "Klantnaam"
+  year_forecast: 2026
+  year_baseline: 2025
+
+data:
+  daily_csv: "data/daily_revenue_costs.csv"       # Kolommen: Date, Revenue, Cost (optioneel: Transactions)
+  platform_csv: "data/platform_performance.csv"    # Kolommen: Date, Traffic_source, Clicks, Cost, Impressions, Revenue
+  impression_share_csv: ""                         # Optioneel; laat leeg als niet beschikbaar
+
+  date_column: "Date"
+  date_format: "%Y-%m-%d"
+  revenue_column: "Revenue"
+  cost_column: "Cost"
+  transactions_column: "Transactions"
+
+  decimal_separator: ","      # "," voor NL-formaat, "." voor US
+  encoding: "utf-8-sig"
+
+targets:
+  revenue_growth: 0.15        # 15% omzetgroei
+  cost_growth: 0.087          # 8.7% kostenstijging
+  efficiency_gain: 0.044      # 4.4% efficiency-verbetering
+
+outlier_correction:
+  enabled: true
+  method: "manual"            # "manual" | "iqr" | "zscore"
+  manual_corrections:         # Alleen bij method: manual
+    6: 1.25                   # Juni correctiefactor
+    7: 1.11                   # Juli correctiefactor
+  iqr_multiplier: 1.5         # Alleen bij method: iqr
+  zscore_threshold: 2.0       # Alleen bij method: zscore
+
+baseline:
+  extrapolation_months: [11, 12]           # Maanden waarvoor geschat wordt
+  exclude_months_from_avg: [6, 7]          # Outlier-maanden uitsluiten bij schatting
+
+output:
+  directory: "output"
+  daily_csv: "Forecast_{year}_Daily.csv"
+  weekly_csv: "Forecast_{year}_Weekly.csv"
+  monthly_csv: "Forecast_{year}_Monthly.csv"
+  report_md: "Forecast_{year}_Report.md"

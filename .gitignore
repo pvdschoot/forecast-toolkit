@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+config/config.yaml
+output/*.csv
+output/*.md
+output/*.txt
+.DS_Store
+*.egg-info/
+dist/
+build/
