@@ -10,9 +10,9 @@ project:
   year_baseline: 2025
 
 data:
-  daily_csv: "data/daily_revenue_costs.csv"       # Kolommen: Date, Revenue, Cost (optioneel: Transactions)
-  platform_csv: "data/platform_performance.csv"    # Kolommen: Date, Traffic_source, Clicks, Cost, Impressions, Revenue
-  impression_share_csv: ""                         # Optioneel; laat leeg als niet beschikbaar
+  daily_csv: "data/daily_revenue_costs.csv"
+  platform_csv: "data/platform_performance.csv"
+  impression_share_csv: ""
 
   date_column: "Date"
   date_format: "%Y-%m-%d"
@@ -20,26 +20,31 @@ data:
   cost_column: "Cost"
   transactions_column: "Transactions"
 
-  decimal_separator: ","      # "," voor NL-formaat, "." voor US
+  decimal_separator: ","
   encoding: "utf-8-sig"
 
 targets:
-  revenue_growth: 0.15        # 15% omzetgroei
-  cost_growth: 0.087          # 8.7% kostenstijging
-  efficiency_gain: 0.044      # 4.4% efficiency-verbetering
+  # revenue_growth en efficiency_gain zijn optioneel.
+  # Als ze ontbreken worden ze berekend uit de data (aanbevolen).
+  # Als ze aanwezig zijn, worden ze als override/target gebruikt
+  # en vergeleken met de berekende waarde.
+  #
+  # revenue_growth: 0.15
+  cost_growth: 0.087
+  # efficiency_gain: 0.044
 
 outlier_correction:
   enabled: true
-  method: "manual"            # "manual" | "iqr" | "zscore"
-  manual_corrections:         # Alleen bij method: manual
-    6: 1.25                   # Juni correctiefactor
-    7: 1.11                   # Juli correctiefactor
-  iqr_multiplier: 1.5         # Alleen bij method: iqr
-  zscore_threshold: 2.0       # Alleen bij method: zscore
+  method: "manual"
+  manual_corrections:
+    6: 1.25
+    7: 1.11
+  iqr_multiplier: 1.5
+  zscore_threshold: 2.0
 
 baseline:
-  extrapolation_months: [11, 12]           # Maanden waarvoor geschat wordt
-  exclude_months_from_avg: [6, 7]          # Outlier-maanden uitsluiten bij schatting
+  extrapolation_months: [11, 12]
+  exclude_months_from_avg: [6, 7]
 
 output:
   directory: "output"

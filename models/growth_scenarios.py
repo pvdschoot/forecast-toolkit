@@ -16,6 +16,7 @@ Wanneer inzetten:
 """
 
 from __future__ import annotations
+import calendar
 from datetime import datetime, timedelta
 from collections import defaultdict
 from typing import Sequence
@@ -25,19 +26,39 @@ def scenario_table(
     elasticity: float,
     efficiency: float,
     cost_steps: Sequence[float] = (-0.05, 0.0, 0.03, 0.05, 0.087, 0.10, 0.15),
+    target_revenue_growth: float | None = None,
 ) -> list[dict]:
     """Genereer een scenariotabel: voor elke kostenstijging de verwachte omzetgroei.
 
     Formule:  revenue_growth = (cost_growth × elasticity) + efficiency.
+
+    Als target_revenue_growth is opgegeven, toont de tabel per kostenscenario
+    hoeveel efficiency nodig is om dat target te halen. Het scenario is
+    "realistisch" als de benodigde efficiency <= 1.5× de gemeten efficiency.
+
+    Zonder target toont de tabel de berekende omzetgroei per kostenscenario.
     """
     rows = []
     for cg in cost_steps:
-        rg = cg * elasticity + efficiency
+        achievable_rg = cg * elasticity + efficiency
+
+        if target_revenue_growth is not None:
+            required_eff = target_revenue_growth - cg * elasticity
+            gap = required_eff - efficiency
+            threshold = efficiency * 1.5 if efficiency > 0 else 0.01
+            realistic = required_eff <= threshold
+            rg_display = target_revenue_growth
+        else:
+            required_eff = efficiency
+            realistic = True
+            rg_display = achievable_rg
+
         rows.append({
             "cost_growth_pct": round(cg * 100, 1),
-            "revenue_growth_pct": round(rg * 100, 1),
-            "required_efficiency_pct": round(efficiency * 100, 1),
-            "realistic": rg <= (cg * elasticity + efficiency * 1.5),
+            "revenue_growth_pct": round(rg_display * 100, 1),
+            "achievable_growth_pct": round(achievable_rg * 100, 1),
+            "required_efficiency_pct": round(required_eff * 100, 1),
+            "realistic": realistic,
         })
     return rows
 
@@ -61,10 +82,11 @@ def generate_forecast(
 
     Returns dict met 'daily', 'weekly', 'monthly' lijsten en 'totals'.
     """
+    days_in_year = 366 if calendar.isleap(forecast_year) else 365
     target_revenue = baseline_revenue * (1 + revenue_growth)
     target_cost = baseline_cost * (1 + cost_growth)
-    avg_daily_rev = target_revenue / 365
-    avg_daily_cost = target_cost / 365
+    avg_daily_rev = target_revenue / days_in_year
+    avg_daily_cost = target_cost / days_in_year
 
     WEEKDAY_NAMES = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"]
     MONTH_NAMES = [
@@ -74,7 +96,7 @@ def generate_forecast(
 
     start = datetime(forecast_year, 1, 1)
     daily = []
-    for offset in range(365):
+    for offset in range(days_in_year):
         dt = start + timedelta(days=offset)
         wd = dt.weekday()
         mo = dt.month

@@ -10,3 +10,7 @@ output/*.txt
 *.egg-info/
 dist/
 build/
+
+# Data directory (klantspecifiek), behalve voorbeelddata
+data/*
+!data/example_daily.csv

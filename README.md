@@ -11,10 +11,12 @@ forecast-toolkit/
 ├── README.md                         ← dit document
 ├── config/
 │   └── example_config.yaml           ← configuratietemplate (kopieer naar config.yaml)
+├── data/
+│   └── example_daily.csv             ← synthetische voorbeelddata (731 dagen, 2024-2025)
 ├── models/
 │   ├── __init__.py
 │   ├── correlation.py                ← Pearson-correlatie + significantietoets
-│   ├── elasticity.py                 ← Elasticiteit (dag-over-dag + log-log regressie)
+│   ├── elasticity.py                 ← Elasticiteit (dag-over-dag + log-log + efficiency)
 │   ├── seasonal_patterns.py          ← Weekdag-, maand-, kwartaal-indexen
 │   ├── baseline.py                   ← Jaarbaseline + extrapolatie ontbrekende maanden
 │   ├── growth_scenarios.py           ← Groeiscenario's + dagelijkse forecast
@@ -23,11 +25,16 @@ forecast-toolkit/
 ├── pipeline/
 │   ├── __init__.py
 │   ├── data_loader.py                ← Generieke CSV-inlezer (NL/US formaat)
-│   └── forecast_runner.py            ← Orchestratie: alle stappen in volgorde
-├── output/                           ← Gegenereerde forecasts (CSV + MD)
+│   └── forecast_runner.py            ← Orchestratie: 9 stappen, rapport-generatie
+├── output/                           ← Gegenereerde forecasts (CSV + MD rapport)
 └── docs/
     └── SCENARIO_ADVIES.md            ← Welke analyse bij welk vraagstuk
 ```
+
+### Vereisten
+
+- **Python 3.9+** (gebruikt `from __future__ import annotations`, type hints met `X | Y`, `dict`, `list`)
+- Geen externe dependencies (alleen Python standaard library)
 
 ### Gebruik
 
@@ -40,7 +47,14 @@ cp config/example_config.yaml config/config.yaml
 python -m pipeline.forecast_runner --config config/config.yaml
 ```
 
-Geen externe dependencies nodig (alleen Python 3.9+ standaard library).
+### Snel testen met voorbeelddata
+
+```bash
+# Kopieer config en verwijs naar de meegeleverde voorbeelddata
+cp config/example_config.yaml config/config.yaml
+# Pas daily_csv aan naar "data/example_daily.csv", decimal_separator naar "," en encoding naar "utf-8-sig"
+python -m pipeline.forecast_runner --config config/config.yaml
+```
 
 ---
 

@@ -105,6 +105,63 @@ def elasticity_loglog(
     }
 
 
+def calculate_efficiency(
+    dates: Sequence,
+    revenues: Sequence[float],
+    costs: Sequence[float],
+    split_month: int = 7,
+    conservative_factor: float = 0.5,
+) -> dict:
+    """Bereken efficiency-verbetering uit de data zelf.
+
+    Vergelijkt ROAS van de eerste periode (voor split_month) met de tweede
+    periode (vanaf split_month). Halveert het verschil als conservatieve
+    schatting (default), configureerbaar via conservative_factor.
+
+    Als er meerdere jaren in de data zitten, vergelijkt het laatste jaar
+    met het voorlaatste jaar (YoY ROAS-verandering).
+    """
+    from collections import defaultdict
+    yearly: dict[int, dict] = defaultdict(lambda: {"revenue": 0.0, "cost": 0.0})
+    for d, r, c in zip(dates, revenues, costs):
+        yearly[d.year]["revenue"] += r
+        yearly[d.year]["cost"] += c
+
+    years = sorted(yearly.keys())
+
+    if len(years) >= 2:
+        prev_yr = yearly[years[-2]]
+        curr_yr = yearly[years[-1]]
+        roas_prev = prev_yr["revenue"] / prev_yr["cost"] if prev_yr["cost"] > 0 else 0
+        roas_curr = curr_yr["revenue"] / curr_yr["cost"] if curr_yr["cost"] > 0 else 0
+        raw_improvement = (roas_curr / roas_prev - 1) if roas_prev > 0 else 0
+        method = f"YoY ({years[-2]} vs {years[-1]})"
+    else:
+        h1_rev, h1_cost, h2_rev, h2_cost = 0.0, 0.0, 0.0, 0.0
+        for d, r, c in zip(dates, revenues, costs):
+            if d.month < split_month:
+                h1_rev += r
+                h1_cost += c
+            else:
+                h2_rev += r
+                h2_cost += c
+        roas_prev = h1_rev / h1_cost if h1_cost > 0 else 0
+        roas_curr = h2_rev / h2_cost if h2_cost > 0 else 0
+        raw_improvement = (roas_curr / roas_prev - 1) if roas_prev > 0 else 0
+        method = f"H1 vs H2 (split maand {split_month})"
+
+    efficiency = raw_improvement * conservative_factor
+
+    return {
+        "raw_roas_improvement": round(raw_improvement, 4),
+        "conservative_factor": conservative_factor,
+        "efficiency": round(efficiency, 4),
+        "roas_period_1": round(roas_prev, 4),
+        "roas_period_2": round(roas_curr, 4),
+        "method": method,
+    }
+
+
 def _interpret_elasticity(beta: float) -> str:
     if beta > 1:
         return f"Elastisch ({beta:.2f}): investering rendeert meer dan proportioneel"

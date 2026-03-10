@@ -15,6 +15,7 @@ Wanneer inzetten:
 """
 
 from __future__ import annotations
+import calendar
 import statistics
 from collections import defaultdict
 from datetime import date
@@ -69,7 +70,8 @@ def calculate_baseline(
     estimated_cost = 0.0
     month_details = []
 
-    DAYS_IN_MONTH = {1: 31, 2: 28, 3: 31, 4: 30, 5: 31, 6: 30,
+    feb_days = 29 if calendar.isleap(target_year) else 28
+    DAYS_IN_MONTH = {1: 31, 2: feb_days, 3: 31, 4: 30, 5: 31, 6: 30,
                      7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
 
     for month in range(1, 13):
